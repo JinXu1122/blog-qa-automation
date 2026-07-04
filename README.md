@@ -1,6 +1,6 @@
 # Cypress E2E Automation Framework
 
-A modern E2E testing framework using **Cypress**, **Cucumber/Gherkin**, and **GitHub Actions**.
+A modern E2E testing framework using **Cypress**, **Cucumber/Gherkin**, **TypeScript**, and **GitHub Actions**.
 
 ## Tech Stack
 
@@ -10,49 +10,70 @@ A modern E2E testing framework using **Cypress**, **Cucumber/Gherkin**, and **Gi
 | Cucumber/Gherkin | BDD-style test scenarios |
 | TypeScript | Type-safe step definitions |
 | GitHub Actions | CI/CD automation |
+| Page Object Model | Reusable page abstractions |
 
 ## Project Structure
 
 ```
 cypress-e2e/
-├── cypress/
-│   ├── config/
-│   │   └── cypress.config.ts          # Cypress configuration
-│   ├── e2e/
-│   │   ├── features/                  # Gherkin feature files
+├── tests/
+│   ├── api/                          # API tests
+│   │   ├── features/
+│   │   │   ├── posts-api.feature
+│   │   │   ├── comments-api.feature
+│   │   │   └── categories-api.feature
+│   │   └── step_definitions/
+│   │       ├── posts-api.ts
+│   │       ├── comments-api.ts
+│   │       └── categories-api.ts
+│   ├── ui/                           # UI/Functional tests
+│   │   ├── features/
 │   │   │   ├── blog-navigation.feature
 │   │   │   ├── blog-listing.feature
 │   │   │   ├── comments.feature
 │   │   │   ├── search.feature
 │   │   │   ├── category-filtering.feature
-│   │   │   ├── post-deletion.feature
-│   │   │   └── performance-testing.feature
-│   │   └── step_definitions/          # Step definition files
+│   │   │   └── post-deletion.feature
+│   │   └── step_definitions/
 │   │       ├── blog-navigation.ts
 │   │       ├── blog-listing.ts
 │   │       ├── comments.ts
 │   │       ├── search.ts
 │   │       ├── category-filtering.ts
-│   │       ├── post-deletion.ts
+│   │       └── post-deletion.ts
+│   ├── performance/                   # Performance tests
+│   │   ├── features/
+│   │   │   └── performance-testing.feature
+│   │   └── step_definitions/
 │   │       └── performance-testing.ts
-│   ├── pages/                         # Page Object Models
-│   │   ├── HomePage.ts
-│   │   ├── CreatePostPage.ts
-│   │   ├── PostDetailPage.ts
-│   │   ├── SearchPage.ts
-│   │   ├── CategoryPage.ts
-│   │   ├── CommentPage.ts
-│   │   └── index.ts
-│   └── support/
-│       ├── e2e.ts                    # Cypress support file
-│       └── commands.ts                # Custom commands
+│   └── shared/                        # Shared utilities
+│       ├── pages/                     # Page Object Models
+│       │   ├── HomePage.ts
+│       │   ├── CreatePostPage.ts
+│       │   ├── PostDetailPage.ts
+│       │   ├── SearchPage.ts
+│       │   ├── CategoryPage.ts
+│       │   ├── CommentPage.ts
+│       │   └── index.ts
+│       └── support/
+│           └── e2e.ts                 # Cypress support file
 ├── .github/
 │   └── workflows/
-│       └── cypress-e2e.yml          # GitHub Actions workflow
+│       └── cypress-e2e.yml           # GitHub Actions workflow
+├── cypress.config.ts                 # Cypress configuration
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
+
+## Test Categories
+
+| Category | Description | Location |
+|----------|-------------|----------|
+| **UI** | End-to-end browser tests | `tests/ui/` |
+| **API** | REST API endpoint tests | `tests/api/` |
+| **Performance** | Load & response time tests | `tests/performance/` |
+| **Shared** | Page Objects & support files | `tests/shared/` |
 
 ## Installation
 
@@ -84,9 +105,22 @@ npm run test
 npm run test:headed
 ```
 
+### Run Specific Test Category
+
+```bash
+# UI tests only
+npx cypress run --spec "tests/ui/features/**/*.feature"
+
+# API tests only
+npx cypress run --spec "tests/api/features/**/*.feature"
+
+# Performance tests only
+npx cypress run --spec "tests/performance/features/**/*.feature"
+```
+
 ## Test Scenarios
 
-### Smoke Tests
+### UI Tests
 
 | ID | Feature | Scenario |
 |----|---------|----------|
@@ -108,6 +142,16 @@ npm run test:headed
 | TC-017 | Deletion | Delete post |
 | TC-017b | Deletion | Cancel delete preserves post |
 | TC-018 | Edge Case | Access invalid/non-existent post |
+
+### API Tests
+
+| Endpoint | Methods Tested |
+|----------|----------------|
+| `/api/posts` | GET (list, search, filter), POST (create) |
+| `/api/posts/:id` | GET (single), DELETE |
+| `/api/comments` | POST (create), DELETE |
+| `/api/categories` | GET (list) |
+| `/api/test/cleanup` | POST (reset database) |
 
 ### Performance Tests
 
@@ -133,36 +177,48 @@ The workflow runs on:
 
 - **Parallel execution**: Tests run across 3 containers
 - **Artifact upload**: Screenshots and videos saved on failure
-- ** Mochawesome reports**: HTML test reports generated
+- **Mochawesome reports**: HTML test reports generated
 
 ## Writing New Tests
 
 ### 1. Create a Feature File
 
+**UI Test:**
 ```gherkin
+@ui @smoke
 Feature: My Feature
   As a user
   I want to do something
   So that I can achieve a goal
 
-  @smoke
   Scenario: My test case
     Given I am on the home page
     When I click a button
     Then I should see a result
 ```
 
+**API Test:**
+```gherkin
+@api
+Feature: Posts API
+  Scenario: GET /api/posts returns all posts
+    When I send a GET request to "/api/posts"
+    Then the response status should be 200
+```
+
 ### 2. Create Step Definitions
 
+**UI Steps:**
 ```typescript
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
+import HomePage from '../../shared/pages/HomePage';
 
 Given('I am on the home page', () => {
-  cy.visit('/');
+  HomePage.visit();
 });
 
 When('I click a button', () => {
-  cy.get('button').click();
+  HomePage.writePostButton.click();
 });
 
 Then('I should see a result', () => {
@@ -170,19 +226,40 @@ Then('I should see a result', () => {
 });
 ```
 
+**API Steps:**
+```typescript
+import { When, Then } from 'cypress-cucumber-preprocessor/steps';
+
+When('I send a GET request to {string}', (endpoint: string) => {
+  cy.request('GET', endpoint).then((response) => {
+    cy.wrap(response).as('lastResponse');
+  });
+});
+
+Then('the response status should be {int}', (status: number) => {
+  cy.get('@lastResponse').should((response: any) => {
+    expect(response.status).to.eq(status);
+  });
+});
+```
+
 ### 3. Update Page Objects
 
-Add methods to existing Page Objects or create new ones in `cypress/pages/`:
+Add methods to existing Page Objects in `tests/shared/pages/`:
 
 ```typescript
-// cypress/pages/MyPage.ts
+// tests/shared/pages/MyPage.ts
 export class MyPage {
-  readonly myButton = () => cy.get('button');
+  get myButton() {
+    return cy.get('button');
+  }
 
   clickButton() {
-    this.myButton().click();
+    this.myButton.click();
   }
 }
+
+export default new MyPage();
 ```
 
 ## Tags
@@ -193,8 +270,11 @@ Use tags to filter tests:
 |-----|---------|
 | `@smoke` | Critical path tests |
 | `@regression` | Full regression suite |
-| `@performance` | Performance tests |
+| `@ui` | UI/Functional tests |
 | `@api` | API-level tests |
+| `@performance` | Performance tests |
+| `@posts` | Post-related tests |
+| `@comments` | Comment-related tests |
 
 Run tagged tests:
 ```bash
@@ -216,5 +296,6 @@ npx cypress run --tag smoke
 
 ### TypeScript errors
 
-- Run `npx tsc --init` to generate tsconfig.json
+- Run `npx tsc --noEmit` to check for type errors
 - Ensure all Page Objects and step definitions are properly typed
+- Check `tsconfig.json` includes `tests/**/*.ts`
