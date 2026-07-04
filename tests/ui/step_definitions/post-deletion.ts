@@ -1,6 +1,6 @@
 // Post Deletion - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import HomePage from '../../pages/HomePage';
+import HomePage from '../../shared/pages/HomePage';
 
 Given('there is a test post with title {string}', (title: string) => {
   cy.request('POST', '/api/posts', {

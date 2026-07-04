@@ -10,8 +10,8 @@ export default defineConfig({
     defaultCommandTimeout: 10000,
     pageLoadTimeout: 60000,
     retries: 2,
-    specPattern: 'cypress/e2e/features/**/*.feature',
-    supportFile: 'cypress/support/e2e.ts',
+    specPattern: 'tests/ui/features/**/*.feature',
+    supportFile: 'tests/shared/support/e2e.ts',
     setupNodeEvents(on, config) {
       // Setup cucumber preprocessor
       const cucumber = require('cypress-cucumber-preprocessor').default;

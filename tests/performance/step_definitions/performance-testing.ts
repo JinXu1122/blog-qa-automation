@@ -1,9 +1,9 @@
 // Performance Testing - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import HomePage from '../../pages/HomePage';
-import SearchPage from '../../pages/SearchPage';
-import CategoryPage from '../../pages/CategoryPage';
-import PostDetailPage from '../../pages/PostDetailPage';
+import HomePage from '../../shared/pages/HomePage';
+import SearchPage from '../../shared/pages/SearchPage';
+import CategoryPage from '../../shared/pages/CategoryPage';
+import PostDetailPage from '../../shared/pages/PostDetailPage';
 
 Given('there are {int} test posts seeded', (count: number) => {
   for (let i = 0; i < count; i++) {

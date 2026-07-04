@@ -1,7 +1,7 @@
 // Blog Navigation and Creation - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import HomePage from '../../pages/HomePage';
-import CreatePostPage from '../../pages/CreatePostPage';
+import HomePage from '../../shared/pages/HomePage';
+import CreatePostPage from '../../shared/pages/CreatePostPage';
 
 Given('the blog is clean with no posts', () => {
   cy.request('POST', '/api/test/cleanup');

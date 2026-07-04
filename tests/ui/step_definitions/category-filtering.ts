@@ -1,7 +1,7 @@
 // Category Filtering - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import CategoryPage from '../../pages/CategoryPage';
-import SearchPage from '../../pages/SearchPage';
+import CategoryPage from '../../shared/pages/CategoryPage';
+import SearchPage from '../../shared/pages/SearchPage';
 
 Given('there is a {string} post with title {string}', (category: string, title: string) => {
   const categoryMap: Record<string, number> = { 'Tech': 1, 'Life': 2, 'Thoughts': 3 };

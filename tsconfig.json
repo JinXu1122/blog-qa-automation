@@ -13,9 +13,9 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": "./cypress",
+    "rootDir": "./tests",
     "types": ["cypress", "node"]
   },
-  "include": ["cypress/**/*.ts"],
+  "include": ["tests/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

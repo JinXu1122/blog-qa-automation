@@ -1,6 +1,6 @@
 // Search Functionality - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import SearchPage from '../../pages/SearchPage';
+import SearchPage from '../../shared/pages/SearchPage';
 
 Given('there is a test post with title {string} and summary {string}', (title: string, summary: string) => {
   cy.request('POST', '/api/posts', {

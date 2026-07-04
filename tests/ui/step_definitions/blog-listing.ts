@@ -1,7 +1,7 @@
 // Blog Listing and Navigation - Step Definitions
 import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import HomePage from '../../pages/HomePage';
-import PostDetailPage from '../../pages/PostDetailPage';
+import HomePage from '../../shared/pages/HomePage';
+import PostDetailPage from '../../shared/pages/PostDetailPage';
 
 Given('there is a test post with title {string}', (title: string) => {
   cy.request('POST', '/api/posts', {
