@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Cypress artifacts (generated on each run)
+cypress/videos/
+cypress/screenshots/
+reports/
+
+# Build output (if any)
+dist/
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment (secrets should not be committed)
+.env
+.env.local
+.env.*.local
