@@ -1,301 +1,156 @@
-# Cypress E2E Automation Framework
+# Blog QA Automation Framework
 
-A modern E2E testing framework using **Cypress**, **Cucumber/Gherkin**, **TypeScript**, and **GitHub Actions**.
-
-## Tech Stack
-
-| Technology | Purpose |
-|------------|---------|
-| Cypress 13 | E2E test automation |
-| Cucumber/Gherkin | BDD-style test scenarios |
-| TypeScript | Type-safe step definitions |
-| GitHub Actions | CI/CD automation |
-| Page Object Model | Reusable page abstractions |
+A comprehensive test automation suite using modern tools for **UI/E2E**, **API**, **Database**, **Load**, and **Security** testing.
 
 ## Project Structure
 
 ```
-cypress-e2e/
-├── tests/
-│   ├── api/                          # API tests
-│   │   ├── features/
-│   │   │   ├── posts-api.feature
-│   │   │   ├── comments-api.feature
-│   │   │   └── categories-api.feature
-│   │   └── step_definitions/
-│   │       ├── posts-api.ts
-│   │       ├── comments-api.ts
-│   │       └── categories-api.ts
-│   ├── ui/                           # UI/Functional tests
-│   │   ├── features/
-│   │   │   ├── blog-navigation.feature
-│   │   │   ├── blog-listing.feature
-│   │   │   ├── comments.feature
-│   │   │   ├── search.feature
-│   │   │   ├── category-filtering.feature
-│   │   │   └── post-deletion.feature
-│   │   └── step_definitions/
-│   │       ├── blog-navigation.ts
-│   │       ├── blog-listing.ts
-│   │       ├── comments.ts
-│   │       ├── search.ts
-│   │       ├── category-filtering.ts
-│   │       └── post-deletion.ts
-│   ├── performance/                   # Performance tests
-│   │   ├── features/
-│   │   │   └── performance-testing.feature
-│   │   └── step_definitions/
-│   │       └── performance-testing.ts
-│   └── shared/                        # Shared utilities
-│       ├── pages/                     # Page Object Models
-│       │   ├── HomePage.ts
-│       │   ├── CreatePostPage.ts
-│       │   ├── PostDetailPage.ts
-│       │   ├── SearchPage.ts
-│       │   ├── CategoryPage.ts
-│       │   ├── CommentPage.ts
-│       │   └── index.ts
-│       └── support/
-│           └── e2e.ts                 # Cypress support file
-├── .github/
-│   └── workflows/
-│       └── cypress-e2e.yml           # GitHub Actions workflow
-├── cypress.config.ts                 # Cypress configuration
-├── package.json
-├── tsconfig.json
-└── README.md
+blog-qa-automation/
+├── playwright-tests/           # Playwright UI/E2E tests
+│   ├── tests/ui/
+│   │   ├── features/         # .spec.ts test files
+│   │   └── pages/           # Page Objects
+│   └── playwright.config.ts
+├── api-tests/                # Python pytest API tests
+│   ├── api_tests/
+│   ├── conftest.py
+│   └── requirements.txt
+├── db-tests/                 # Python pytest DB tests
+│   ├── db_tests/
+│   ├── conftest.py
+│   └── requirements.txt
+├── jmeter-tests/            # JMeter load testing
+│   └── test-plans/
+│       ├── blog-smoke-test.jmx
+│       ├── blog-api-load-test.jmx
+│       └── blog-stress-test.jmx
+├── security-tests/           # OWASP ZAP security
+│   ├── zap-baseline.py
+│   └── zap-api-scan.py
+└── .github/workflows/       # CI/CD pipelines
 ```
 
-## Test Categories
+## Tech Stack
 
-| Category | Description | Location |
-|----------|-------------|----------|
-| **UI** | End-to-end browser tests | `tests/ui/` |
-| **API** | REST API endpoint tests | `tests/api/` |
-| **Performance** | Load & response time tests | `tests/performance/` |
-| **Shared** | Page Objects & support files | `tests/shared/` |
+| Type | Tool | Purpose |
+|------|------|---------|
+| **UI/E2E** | Playwright + POM | Modern cross-browser testing |
+| **API Testing** | pytest + requests | REST API validation |
+| **Database** | pytest + sqlite3 | DB integrity testing |
+| **Load Testing** | Apache JMeter | Performance under load |
+| **Security** | OWASP ZAP | Vulnerability scanning |
+| **CI/CD** | GitHub Actions | Automated pipelines |
 
-## Installation
+## Quick Start
+
+### 1. Playwright UI/E2E Tests
 
 ```bash
-# Install dependencies
+cd playwright-tests
 npm install
-
-# Install Cypress browsers
-npx cypress install --browser chromium
+npx playwright install chromium
+npm test
 ```
 
-## Running Tests
-
-### Interactive Mode (Test Runner)
+### 2. API Tests (pytest)
 
 ```bash
-npm run cypress:open
+cd api-tests
+pip install -r requirements.txt
+pytest api_tests/ -v
 ```
 
-### Headless Mode
+### 3. DB Tests (pytest)
 
 ```bash
-npm run test
+cd db-tests
+pip install -r requirements.txt
+pytest db_tests/ -v
 ```
 
-### Headed Mode
+### 4. Load Tests (JMeter)
 
 ```bash
-npm run test:headed
+# Install JMeter
+brew install jmeter
+
+# Run tests
+jmeter -n -t jmeter-tests/test-plans/blog-api-load-test.jmx -l results.jtl
 ```
 
-### Run Specific Test Category
+### 5. Security Tests (ZAP)
 
 ```bash
-# UI tests only
-npx cypress run --spec "tests/ui/features/**/*.feature"
-
-# API tests only
-npx cypress run --spec "tests/api/features/**/*.feature"
-
-# Performance tests only
-npx cypress run --spec "tests/performance/features/**/*.feature"
+docker run -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:3000
 ```
-
-## Test Scenarios
-
-### UI Tests
-
-| ID | Feature | Scenario |
-|----|---------|----------|
-| TC-001 | Navigation | Empty blog state |
-| TC-002a | Navigation | Navigate via header Write Post button |
-| TC-002b | Navigation | Navigate via main Write Post button |
-| TC-003 | Create Post | Create post with valid inputs |
-| TC-004 | Create Post | Create post with category |
-| TC-005 | Listing | View post detail with all content |
-| TC-006 | Navigation | Category navigation visible |
-| TC-007 | View Count | Viewing post increases view count |
-| TC-009 | Comments | Add comment successfully |
-| TC-010 | Comments | Add multiple comments |
-| TC-012 | Search | Search with matching results |
-| TC-012b | Search | Search is case-insensitive |
-| TC-013 | Search | Search with no matching results |
-| TC-014 | Category | Filter posts by category |
-| TC-015 | Category | Clear filter returns all posts |
-| TC-017 | Deletion | Delete post |
-| TC-017b | Deletion | Cancel delete preserves post |
-| TC-018 | Edge Case | Access invalid/non-existent post |
-
-### API Tests
-
-| Endpoint | Methods Tested |
-|----------|----------------|
-| `/api/posts` | GET (list, search, filter), POST (create) |
-| `/api/posts/:id` | GET (single), DELETE |
-| `/api/comments` | POST (create), DELETE |
-| `/api/categories` | GET (list) |
-| `/api/test/cleanup` | POST (reset database) |
-
-### Performance Tests
-
-| ID | Scenario |
-|----|----------|
-| TC-019 | Home page loads within acceptable time |
-| TC-020 | Search response time is acceptable |
-| TC-021 | Category filter response time is acceptable |
-| TC-022 | Performance with large dataset (100 posts) |
-| TC-023 | API response time consistency |
-| TC-024 | Navigation performance between pages |
-| TC-025 | Search with large dataset performance |
-| TC-026 | Concurrent API requests performance |
 
 ## GitHub Actions CI/CD
 
-The workflow runs on:
-- Push to `main`, `master`, or `develop` branches
-- Pull requests to these branches
-- Manual trigger via `workflow_dispatch`
+| Workflow | Trigger | Purpose |
+|----------|---------|---------|
+| `playwright.yml` | Push/PR | Playwright UI tests |
+| `api-tests.yml` | Push/PR | pytest API tests |
+| `db-tests.yml` | Push/PR | pytest DB tests |
+| `load-tests.yml` | Push/PR | JMeter load tests |
+| `security-tests.yml` | Weekly + PR | OWASP ZAP scans |
 
-### Workflow Features
+## Test Categories
 
-- **Parallel execution**: Tests run across 3 containers
-- **Artifact upload**: Screenshots and videos saved on failure
-- **Mochawesome reports**: HTML test reports generated
+| Category | Tool | Location |
+|----------|------|----------|
+| **UI/E2E** | Playwright | `playwright-tests/tests/ui/features/` |
+| **API** | pytest | `api-tests/api_tests/` |
+| **Database** | pytest | `db-tests/db_tests/` |
+| **Load** | JMeter | `jmeter-tests/test-plans/` |
+| **Security** | OWASP ZAP | `security-tests/` |
 
-## Writing New Tests
+## UI/E2E Test Cases (21 tests)
 
-### 1. Create a Feature File
+| Feature | Tests | Description |
+|---------|-------|-------------|
+| Blog Navigation | TC-001, TC-002a, TC-002b | Empty state, navigation buttons |
+| Post Creation | TC-003, TC-004 | Create posts with/without category |
+| Blog Listing | TC-005, TC-006 | View post detail, category nav visible |
+| View Count | TC-007, TC-008 | View count increments on viewing |
+| Comments | TC-009, TC-010, TC-011 | Add comments, multiple comments, view count |
+| Search | TC-012, TC-012b, TC-013 | Search results, case-insensitive, no results |
+| Category Filtering | TC-014, TC-015, TC-016 | Filter by category, clear filter |
+| Post Deletion | TC-017, TC-017b, TC-018 | Delete post, cancel delete, 404 handling |
 
-**UI Test:**
-```gherkin
-@ui @smoke
-Feature: My Feature
-  As a user
-  I want to do something
-  So that I can achieve a goal
+## API Tests (pytest)
 
-  Scenario: My test case
-    Given I am on the home page
-    When I click a button
-    Then I should see a result
-```
+- Posts API: CRUD operations, search, filtering
+- Comments API: Create, delete comments
+- Categories API: List categories
 
-**API Test:**
-```gherkin
-@api
-Feature: Posts API
-  Scenario: GET /api/posts returns all posts
-    When I send a GET request to "/api/posts"
-    Then the response status should be 200
-```
+## Database Tests (pytest)
 
-### 2. Create Step Definitions
+- Posts table: Verify data integrity
+- Comments table: Verify foreign key relationships
+- Categories table: Verify default data
 
-**UI Steps:**
-```typescript
-import { Given, When, Then } from 'cypress-cucumber-preprocessor/steps';
-import HomePage from '../../shared/pages/HomePage';
+## Load Tests (JMeter)
 
-Given('I am on the home page', () => {
-  HomePage.visit();
-});
+| Test Plan | Users | Duration | Purpose |
+|-----------|-------|----------|---------|
+| `blog-smoke-test.jmx` | 1 | 10s | Quick sanity check |
+| `blog-api-load-test.jmx` | 10 | 2 min | Normal load simulation |
+| `blog-stress-test.jmx` | 10-100 | 2 min | Find breaking point |
 
-When('I click a button', () => {
-  HomePage.writePostButton.click();
-});
+## Security Tests (OWASP ZAP)
 
-Then('I should see a result', () => {
-  cy.get('.result').should('be.visible');
-});
-```
+- SQL Injection detection
+- XSS detection
+- Path traversal
+- Command injection
+- API vulnerability scanning
 
-**API Steps:**
-```typescript
-import { When, Then } from 'cypress-cucumber-preprocessor/steps';
+## Job Market 2026 Relevance
 
-When('I send a GET request to {string}', (endpoint: string) => {
-  cy.request('GET', endpoint).then((response) => {
-    cy.wrap(response).as('lastResponse');
-  });
-});
-
-Then('the response status should be {int}', (status: number) => {
-  cy.get('@lastResponse').should((response: any) => {
-    expect(response.status).to.eq(status);
-  });
-});
-```
-
-### 3. Update Page Objects
-
-Add methods to existing Page Objects in `tests/shared/pages/`:
-
-```typescript
-// tests/shared/pages/MyPage.ts
-export class MyPage {
-  get myButton() {
-    return cy.get('button');
-  }
-
-  clickButton() {
-    this.myButton.click();
-  }
-}
-
-export default new MyPage();
-```
-
-## Tags
-
-Use tags to filter tests:
-
-| Tag | Purpose |
-|-----|---------|
-| `@smoke` | Critical path tests |
-| `@regression` | Full regression suite |
-| `@ui` | UI/Functional tests |
-| `@api` | API-level tests |
-| `@performance` | Performance tests |
-| `@posts` | Post-related tests |
-| `@comments` | Comment-related tests |
-
-Run tagged tests:
-```bash
-npx cypress run --tag smoke
-```
-
-## Troubleshooting
-
-### Cypress not finding elements
-
-- Use `cy.get()` with specific selectors
-- Avoid XPath (not recommended in Cypress)
-- Use `cy.contains()` for text-based matching
-
-### Network requests failing
-
-- Ensure the application is running at `http://localhost:3000`
-- Check API endpoints match the backend
-
-### TypeScript errors
-
-- Run `npx tsc --noEmit` to check for type errors
-- Ensure all Page Objects and step definitions are properly typed
-- Check `tsconfig.json` includes `tests/**/*.ts`
+This framework demonstrates:
+- **Playwright** - Modern cross-browser testing (growing demand)
+- **pytest** - Python automation for API/DB testing
+- **JMeter** - Load testing (dominant in enterprise JDs)
+- **OWASP ZAP** - Security testing essential
+- **CI/CD** - GitHub Actions automation
+- **Page Object Model** - Industry standard test design pattern

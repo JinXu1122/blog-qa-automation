@@ -1,0 +1,77 @@
+# OWASP ZAP Security Test Configuration
+
+# Target application
+application:
+  url: "http://localhost:3000"
+  name: "Blog Application"
+
+# API Endpoints to test
+api:
+  endpoints:
+    - path: "/api/posts"
+      method: "GET"
+    - path: "/api/posts"
+      method: "POST"
+      body: '{"title":"Test","summary":"Test","content":"Test","categoryId":null}'
+    - path: "/api/comments"
+      method: "POST"
+      body: '{"postId":1,"authorName":"Test","content":"Test"}'
+    - path: "/api/categories"
+      method: "GET"
+
+# Spider settings
+spider:
+  max_depth: 5
+  thread_count: 10
+
+# Active Scan settings
+active_scan:
+  thread_count: 10
+  max_rule_time: 120
+
+# Security tests to run
+security_tests:
+  - name: "SQL Injection"
+    category: "sqlinjection"
+    enabled: true
+
+  - name: "Cross-Site Scripting (XSS)"
+    category: "xss"
+    enabled: true
+
+  - name: "Path Traversal"
+    category: "path_traversal"
+    enabled: true
+
+  - name: "Remote File Inclusion"
+    category: "rfi"
+    enabled: true
+
+  - name: "Server Side Include"
+    category: "ssi"
+    enabled: true
+
+  - name: "Server Side Code Injection"
+    category: "server_side_code_injection"
+    enabled: true
+
+  - name: "External Redirect"
+    category: "external_redirect"
+    enabled: true
+
+  - name: "Cross Site Request Forgery"
+    category: "csrf"
+    enabled: true
+
+# Alert thresholds
+alert_thresholds:
+  high: 0
+  medium: 3
+  low: 10
+  informational: 50
+
+# Report settings
+report:
+  format: "html"
+  output_dir: "zap-security/reports"
+  include_passed_tests: false

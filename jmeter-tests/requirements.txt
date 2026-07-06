@@ -1,0 +1,6 @@
+# JMeter Load Testing
+# Note: JMeter is a Java application installed via brew or downloaded directly
+# This file documents dependencies for running JMeter in CI/CD
+
+# For CI/CD Java environment
+openjdk11>=11.0

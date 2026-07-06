@@ -1,0 +1,39 @@
+name: Security Testing (OWASP ZAP)
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly
+  workflow_dispatch:
+
+jobs:
+  zap-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests pyyaml
+
+      - name: Run ZAP Baseline Scan
+        run: |
+          python security-tests/zap-baseline.py || true
+        env:
+          TARGET_URL: ${{ vars.TARGET_URL || 'http://localhost:3000' }}
+
+      - name: Run API Security Scan
+        run: |
+          python security-tests/zap-api-scan.py || true
+        env:
+          TARGET_URL: ${{ vars.TARGET_URL || 'http://localhost:3000' }}
