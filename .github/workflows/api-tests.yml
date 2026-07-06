@@ -22,12 +22,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd api-tests
+          cd api-db-tests
           pip install -r requirements.txt
 
       - name: Run API tests
         run: |
-          cd api-tests
+          cd api-db-tests
           pytest api_tests/ -m api -v
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL || 'http://localhost:3000' }}
@@ -37,5 +37,5 @@ jobs:
         if: always()
         with:
           name: pytest-api-report-${{ github.run_number }}
-          path: api-tests/reports/
+          path: api-db-tests/reports/
           retention-days: 14

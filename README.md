@@ -11,13 +11,12 @@ blog-qa-automation/
 │   │   ├── features/         # .spec.ts test files
 │   │   └── pages/           # Page Objects
 │   └── playwright.config.ts
-├── api-tests/                # Python pytest API tests
-│   ├── api_tests/
-│   ├── conftest.py
-│   └── requirements.txt
-├── db-tests/                 # Python pytest DB tests
-│   ├── db_tests/
-│   ├── conftest.py
+├── api-db-tests/            # Python pytest API & DB tests
+│   ├── api_tests/           # API test cases
+│   ├── db_tests/            # Database test cases (127 tests)
+│   ├── shared/              # Shared utilities
+│   ├── conftest.py         # Pytest fixtures
+│   ├── pytest.ini
 │   └── requirements.txt
 ├── jmeter-tests/            # JMeter load testing
 │   └── test-plans/
@@ -26,7 +25,8 @@ blog-qa-automation/
 │       └── blog-stress-test.jmx
 ├── security-tests/           # OWASP ZAP security
 │   ├── zap-baseline.py
-│   └── zap-api-scan.py
+│   ├── zap-api-scan.py
+│   └── zap-config.yaml
 └── .github/workflows/       # CI/CD pipelines
 ```
 
@@ -36,7 +36,7 @@ blog-qa-automation/
 |------|------|---------|
 | **UI/E2E** | Playwright + POM | Modern cross-browser testing |
 | **API Testing** | pytest + requests | REST API validation |
-| **Database** | pytest + sqlite3 | DB integrity testing |
+| **Database Testing** | pytest + sqlite3 | Schema, constraints, FK, CRUD |
 | **Load Testing** | Apache JMeter | Performance under load |
 | **Security** | OWASP ZAP | Vulnerability scanning |
 | **CI/CD** | GitHub Actions | Automated pipelines |
@@ -55,7 +55,7 @@ npm test
 ### 2. API Tests (pytest)
 
 ```bash
-cd api-tests
+cd api-db-tests
 pip install -r requirements.txt
 pytest api_tests/ -v
 ```
@@ -63,7 +63,7 @@ pytest api_tests/ -v
 ### 3. DB Tests (pytest)
 
 ```bash
-cd db-tests
+cd api-db-tests
 pip install -r requirements.txt
 pytest db_tests/ -v
 ```
@@ -96,13 +96,13 @@ docker run -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:3000
 
 ## Test Categories
 
-| Category | Tool | Location |
-|----------|------|----------|
-| **UI/E2E** | Playwright | `playwright-tests/tests/ui/features/` |
-| **API** | pytest | `api-tests/api_tests/` |
-| **Database** | pytest | `db-tests/db_tests/` |
-| **Load** | JMeter | `jmeter-tests/test-plans/` |
-| **Security** | OWASP ZAP | `security-tests/` |
+| Category | Tool | Location | Tests |
+|----------|------|----------|-------|
+| **UI/E2E** | Playwright | `playwright-tests/tests/ui/features/` | 21 |
+| **API** | pytest | `api-db-tests/api_tests/` | 15 |
+| **Database** | pytest | `api-db-tests/db_tests/` | 127 |
+| **Load** | JMeter | `jmeter-tests/test-plans/` | 3 |
+| **Security** | OWASP ZAP | `security-tests/` | 2 |
 
 ## UI/E2E Test Cases (21 tests)
 
@@ -125,9 +125,65 @@ docker run -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:3000
 
 ## Database Tests (pytest)
 
-- Posts table: Verify data integrity
-- Comments table: Verify foreign key relationships
-- Categories table: Verify default data
+**Total: 127 tests covering 5 tables**
+
+### Test Files
+
+| File | Tests | Coverage |
+|------|-------|----------|
+| `test_schema.py` | 18 | Table structure, columns, indexes, constraints |
+| `test_posts_db.py` | 6 | Posts CRUD operations |
+| `test_comments_db.py` | 9 | Comments CRUD + constraints |
+| `test_categories_db.py` | 4 | Categories existence & uniqueness |
+| `test_tags.py` | 12 | Tags table structure & constraints |
+| `test_post_tags.py` | 13 | Many-to-many relationships & cascade |
+| `test_data_integrity.py` | 10 | Data integrity validation |
+| `test_foreign_keys.py` | 8 | Foreign key relationships |
+| `test_constraints.py` | 15 | Constraint validation |
+| `test_update_operations.py` | 10 | View count, delete operations |
+| `test_search.py` | 10 | Search functionality |
+| `test_slug_uniqueness.py` | 13 | Slug uniqueness & format |
+
+### Schema Coverage
+
+| Table | Fields | NOT NULL | Type | FK | Constraints |
+|-------|--------|----------|------|-----|-------------|
+| **posts** | id, title, summary, content, category_id, created_at, view_count | ✓ | ✓ | ✓ | ✓ |
+| **categories** | id, name, slug | ✓ | ✓ | ✓ | ✓ (UNIQUE) |
+| **tags** | id, name, slug | ✓ | ✓ | ✓ | ✓ (UNIQUE) |
+| **post_tags** | id, post_id, tag_id | ✓ | ✓ | ✓ | ✓ (UNIQUE composite) |
+| **comments** | id, post_id, author_name, content, created_at | ✓ | ✓ | ✓ | ✓ |
+
+### Test Categories
+
+| Category | Description |
+|----------|-------------|
+| **Schema** | Table/column existence, primary keys, indexes |
+| **CRUD** | Create, read, update, delete operations |
+| **Constraints** | NOT NULL, UNIQUE, type validation |
+| **Foreign Keys** | Relationships, cascade delete behavior |
+| **Data Integrity** | Content storage, timestamps, defaults |
+| **Search** | Full-text search via LIKE queries |
+
+### Run Commands
+
+```bash
+# All DB tests
+pytest db_tests/ -v
+
+# Specific category
+pytest db_tests/test_posts_db.py -v
+pytest db_tests/test_foreign_keys.py -v
+pytest db_tests/test_schema.py -v
+
+# With markers
+pytest db_tests/ -m schema -v
+pytest db_tests/ -m foreign_key -v
+pytest db_tests/ -m integrity -v
+
+# Coverage report
+pytest db_tests/ --cov=db_tests --cov-report=html
+```
 
 ## Load Tests (JMeter)
 
@@ -145,12 +201,4 @@ docker run -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:3000
 - Command injection
 - API vulnerability scanning
 
-## Job Market 2026 Relevance
 
-This framework demonstrates:
-- **Playwright** - Modern cross-browser testing (growing demand)
-- **pytest** - Python automation for API/DB testing
-- **JMeter** - Load testing (dominant in enterprise JDs)
-- **OWASP ZAP** - Security testing essential
-- **CI/CD** - GitHub Actions automation
-- **Page Object Model** - Industry standard test design pattern
